@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>주소 검색 | heisenbug6</title>
+  <meta name="description" content="카카오(다음) 우편번호 서비스로 도로명 주소를 빠르게 검색하세요. heisenbug6"/>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,Apple Color Emoji,Segoe UI Emoji; background:#f8fafc; color:#0f172a; margin:0}
+    .wrap{max-width:720px; margin:24px auto; padding:16px}
+    .card{background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .btn{display:inline-block; padding:10px 14px; border-radius:10px; background:#111827; color:#fff; text-decoration:none}
+    .muted{color:#6b7280; font-size:13px}
+    .result{background:#f1f5f9; border:1px solid #e5e7eb; padding:12px; border-radius:10px; white-space:pre-wrap}
+    #layer{display:none; position:fixed; overflow:hidden; z-index:100; -webkit-overflow-scrolling:touch; border:1px solid #e5e7eb; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.15)}
+    #layer .close{position:absolute; right:8px; top:8px; border:none; background:#111827; color:#fff; border-radius:8px; padding:6px 10px; cursor:pointer}
+  </style>
+  <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="margin:6px 0 12px">도로명 주소 찾기</h1>
+    <p class="muted">카카오(다음) 우편번호 서비스 기반 · 개인정보는 저장하지 않습니다.</p>
+
+    <div class="card" style="margin-top:12px">
+      <p>아래 버튼을 누르면 검색창이 열립니다. 결과에서 주소를 복사해 사용하세요.</p>
+      <a class="btn" href="#" onclick="openPostcode();return false;">주소 검색 열기</a>
+      <div id="out" class="result" style="margin-top:12px">여기에 선택한 주소가 표시됩니다.</div>
+    </div>
+
+    <p style="margin:18px 0" class="muted">
+      영문 주소가 필요하시면 <a href="./eng.html">영문 주소 변환(베타)</a>를 이용하세요.
+    </p>
+  </div>
+
+  <div id="layer" style="width:100%;max-width:480px;height:520px;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;">
+    <button class="close" onclick="closePostcode()">닫기</button>
+  </div>
+
+  <script>
+    var element_layer = document.getElementById('layer');
+
+    function closePostcode() {
+      element_layer.style.display = 'none';
+    }
+
+    function openPostcode() {
+      new daum.Postcode({
+        oncomplete: function(data) {
+          var addr = data.roadAddress ? data.roadAddress : (data.jibunAddress || '');
+          var extra = [];
+          if (data.buildingName) extra.push(data.buildingName);
+          if (data.bname) extra.push(data.bname);
+          var full = (addr || '') + (extra.length ? " ("+extra.join(', ')+")" : "");
+          var txt = [
+            "우편번호: " + (data.zonecode || ""),
+            "도로명 주소: " + (data.roadAddress || "-"),
+            "지번 주소: " + (data.jibunAddress || "-"),
+            "선택 주소: " + full
+          ].join("\n");
+          document.getElementById('out').textContent = txt;
+          closePostcode();
+        },
+        width : '100%',
+        height : '100%'
+      }).embed(element_layer);
+      element_layer.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

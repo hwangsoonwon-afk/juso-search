@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>영문 주소 변환(베타) | heisenbug6</title>
+  <meta name="description" content="한글 주소를 간단 규칙으로 영문 표기로 변환해주는 데모. 정확도 검증용이며 우정사업본부/행안부 OpenAPI 연동 권장."/>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; background:#f8fafc; color:#0f172a; margin:0}
+    .wrap{max-width:720px; margin:24px auto; padding:16px}
+    .card{background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .btn{display:inline-block; padding:10px 14px; border-radius:10px; background:#0ea5e9; color:#fff; text-decoration:none; border:none; cursor:pointer}
+    .input{width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px}
+    .muted{color:#6b7280; font-size:13px}
+    .result{background:#f1f5f9; border:1px solid #e5e7eb; padding:12px; border-radius:10px; white-space:pre-wrap}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="margin:6px 0 12px">영문 주소 변환 (베타)</h1>
+    <p class="muted">정확한 공식 표기는 우정사업본부/행안부 OpenAPI 연동을 권장합니다. 이 페이지의 결과는 참고용입니다.</p>
+
+    <div class="card" style="margin-top:12px">
+      <label for="kaddr" class="muted">한글 주소 입력</label>
+      <input id="kaddr" class="input" placeholder="예: 서울특별시 강남구 테헤란로 152, 12층 1203호" />
+      <div style="display:flex; gap:10px; margin-top:10px">
+        <button class="btn" onclick="convert()">간단 변환</button>
+        <a class="btn" style="background:#111827" href="./index.html">주소 검색으로 돌아가기</a>
+      </div>
+      <div id="out" class="result" style="margin-top:12px">여기에 변환 결과가 표시됩니다.</div>
+      <p class="muted" style="margin-top:8px">※ 정확한 영문 표기는 도로명·건물번호·동/읍/면·구/시/도·우편번호 순서를 따르세요.</p>
+    </div>
+  </div>
+
+  <script>
+    function convert(){
+      var s = (document.getElementById('kaddr').value || '').trim();
+
+      // 아주 단순한 치환 규칙 (데모)
+      var map = [
+        [/로/g, '-ro'],
+        [/길/g, '-gil'],
+        [/동/g, '-dong'],
+        [/구/g, '-gu'],
+        [/시/g, '-si'],
+        [/군/g, '-gun'],
+        [/읍/g, '-eup'],
+        [/면/g, '-myeon'],
+        [/도/g, '-do'],
+        [/리/g, '-ri'],
+        [/로\s*(\d+)/g, '-ro $1'],
+        [/\s+/g, ' ']
+      ];
+      var out = s;
+      map.forEach(function(rule){ out = out.replace(rule[0], rule[1]); });
+
+      // 라틴 알파벳 추정 (초간단)
+      // 실제 서비스에서는 주소 DB/공식 API를 사용해야 합니다.
+      var header = "⚠️ 참고용(베타) 변환 결과입니다.\n정확한 영문 표기는 우정사업본부/행안부 OpenAPI 연동을 권장합니다.\n\n";
+      document.getElementById('out').textContent = header + out;
+    }
+  </script>
+</body>
+</html>
